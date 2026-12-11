@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCF CE 독해 분석기</title>
+<meta name="claude:search" content="TCF Canada 독해(CE) 지문과 문제를 붙여넣으면 한국어 해석, 슬래시 끊어읽기 구문분석, 단어장, 문제 해설을 보여 주는 학습 도구. TCF Canada 모의고사 해설은 구매자 이용 코드를 넣으면 바로 나오고, 그 밖의 지문이나 캡처 이미지는 Claude가 분석한다. 단어와 정답 근거 구절에 밑줄을 긋고, 풀이 모드에서는 정답을 가린 채 보기를 골라 볼 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#FBF9F5,#0F1C1F);--ink:light-dark(#1C3346,#EDF1EF);--mute:light-dark(#5E6B74,#9DAEB0);
+--red:light-dark(#C96A33,#E68B54);--band:#0B4C53;--teal:light-dark(#0B4C53,#6FB7B8);--coral:#E68B54;
+--card:light-dark(#F4EFE6,#162A2E);--line:light-dark(#E6DED0,#26393D);
+--blue:light-dark(#0B4C53,#6FB7B8);--hl:light-dark(#F8D8C2,#5C3A22);--ko:light-dark(#2B6A70,#8CCACA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard","Inter",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;border-bottom:6px solid var(--coral)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header .wrap{padding-top:28px;padding-bottom:26px}
+h1{letter-spacing:-.01em;font:900 clamp(30px,5vw,46px)/1.05 "Nunito","Pretendard",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.88;max-width:60ch}
+header .by{font-size:14px;opacity:.95}header a{color:#fff;text-underline-offset:3px}
+.credit{font-size:13px;color:var(--mute);margin:8px 0 0}.credit a,footer a{color:var(--teal)}
+main.wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;padding-top:28px;padding-bottom:60px}
+@media(max-width:860px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+aside{display:flex;flex-direction:column;gap:12px}
+@media(min-width:861px){aside{position:sticky;top:16px;align-self:start}}
+label.t{font-weight:700;font-size:15px}
+textarea{width:100%;min-height:300px;resize:vertical;font:16px/1.55 "Inter","Pretendard",sans-serif;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+:focus-visible,textarea:focus{outline:3px solid var(--blue);outline-offset:2px}
+button,select,.file{font:500 15px "Pretendard",sans-serif;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+button.go{background:var(--band);border-color:var(--band);color:#fff;font-weight:700;font-size:17px}
+button.go:disabled{opacity:.6;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.file{display:inline-flex;align-items:center;gap:6px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.thumb{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.thumb img{max-height:64px;border-radius:6px;border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute);margin:0}
+#status{font-size:14px;color:var(--mute);min-height:1.4em}
+#status.err{color:var(--red)}
+#usage{display:none;margin:4px 0 0;padding:12px 14px;border:1.5px solid var(--coral);border-radius:12px;background:color-mix(in srgb,var(--coral) 10%,var(--card,transparent));font-size:14px;line-height:1.55}
+#usage.on{display:block}#usage b{color:var(--red)}
+#usage .row{margin-top:10px;display:flex;gap:8px}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--coral);transition:width .3s}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:6px;position:sticky;top:0;background:var(--bg);z-index:3}
+.toggles label{display:flex;align-items:center;gap:6px;min-height:36px;font-size:15px;cursor:pointer}
+.toggles input{width:18px;height:18px;accent-color:var(--band)}
+h2{color:var(--teal);font:800 24px/1.2 "Nunito","Pretendard",sans-serif;margin:34px 0 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font:400 14px "Pretendard",sans-serif;color:var(--mute)}
+h2.top{display:block;font-size:clamp(24px,3.4vw,30px);line-height:1.3;margin-top:10px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
+.chip.pre{background:var(--coral);border-color:var(--coral);color:#1C3346;font-weight:600}
+.sent{padding:16px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 10px}
+.sent .n{color:var(--teal)!important;font:800 15px "Inter","Pretendard",sans-serif;color:var(--red);padding-top:4px}
+.fr{font:19px/2.1 "Inter","Pretendard",sans-serif}
+.ck{display:inline}
+.ck .k{display:none}
+.sl{color:var(--coral);font-weight:700;margin:0 .1em}
+.noslash .sl{display:none}
+.chunkko .ck{display:inline-flex;flex-direction:column;vertical-align:top;margin-bottom:6px;line-height:1.5}
+.chunkko .ck .k{display:block;font:13px/1.35 "Pretendard",sans-serif;color:var(--ko);max-width:22ch}
+.chunkko .sl{display:inline-block;padding-top:2px;line-height:1.5}
+.chunkko.noslash .ck{margin-right:.6em}
+::highlight(phr){background-color:light-dark(#E4D8F7,#4A3B6B)}
+.phrsw{background:light-dark(#E4D8F7,#4A3B6B);border-radius:4px;padding:0 4px}
+u.v{text-decoration:underline 2px var(--blue);text-underline-offset:4px;cursor:pointer}
+u.v.key{text-decoration:underline 3px var(--coral);font-weight:600}
+.fr,.qf{cursor:pointer}
+.picked{background:light-dark(#dfe7ff,#26305a);border-radius:3px}
+details.all{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:4px 14px}
+details.all summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+tr.kr td.w{color:var(--red)}
+mark.e{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;text-decoration:underline wavy var(--coral) 1.5px;text-underline-offset:5px}
+.nounder u.v{text-decoration:none;cursor:pointer;font-weight:inherit}.nounder mark.e{background:none;text-decoration:none}
+.ko{color:var(--ko);margin-top:6px;font-size:16px}
+.art{color:var(--coral,#C8652B);font-weight:600}
+.artnote{margin:0 0 10px;font-size:14px}
+.hideko .ko{display:none}
+.hidenotes .notes{display:none}
+.notes{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--mute)}
+.notes li{margin:2px 0}
+.full{background:var(--card);border-radius:16px;padding:18px 20px;white-space:pre-wrap;line-height:1.8}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mute);font-weight:500;border-bottom:1.5px solid var(--ink);padding:6px 8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+td.w{font:600 17px "Inter","Pretendard",sans-serif}
+td.p{font-size:13px;color:var(--mute);white-space:nowrap}
+.q{background:var(--card);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+.q .qf{font:600 17px/1.5 "Inter","Pretendard",sans-serif}
+.q .qk{font-size:15px;margin:2px 0 6px}
+.q>.notes{margin:0 0 8px}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 8px;padding:8px 10px;border-radius:8px;width:100%;text-align:start;background:transparent;border:1.5px solid transparent;font:inherit;color:inherit;min-height:44px;cursor:default}
+.opt b{color:var(--mute);padding-top:2px}
+.ofr{font:17px/1.9 "Inter","Pretendard",sans-serif}
+.chunkko .ofr .ck .k,.chunkko .qf .ck .k{font-size:12.5px}
+.opt .ko{font-size:14.5px;margin-top:2px}.opt .notes{margin-top:4px;font-size:14px}
+.qf .ck .k{font-weight:400}
+.opt span small{display:block;color:var(--mute);font-size:14px}
+.opt.ok{background:light-dark(#e3f1e8,#173226)}.opt.ok b{color:var(--ko)}
+.opt.no{background:light-dark(#fbe4e4,#3a1719)}.opt.no b{color:var(--red)}
+.hideans .opt{cursor:pointer}.hideans .opt:hover{border-color:var(--line)}
+.hideans .opt.ok{background:transparent}.hideans .opt.ok b{color:var(--mute)}.hideans .why{display:none}.hideans mark.e:not(.lg){background:none;text-decoration:none}
+.solveonly{display:none}.hideans .solveonly{display:inline;color:var(--red)}
+.solvehint{font-size:14px;color:var(--mute);margin:0 0 8px}.solvehint[hidden]{display:none}
+.why{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px;font-size:15px}
+.amb{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:light-dark(#FFF4E0,#4A3A1E);border:1px solid light-dark(#F0C98A,#7A5E2E);font-size:14px;line-height:1.55}.amb b{color:light-dark(#B5651D,#F0B060);margin-right:4px}
+.legend{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0}
+#tip{position:fixed;z-index:9;max-width:280px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;box-shadow:0 6px 24px #0004;display:none}
+#tip b{font:600 16px "Inter","Pretendard",sans-serif}
+#demoNote{font-size:13px;color:var(--mute);margin:4px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.fr{font-size:17px}}
+footer{background:var(--card);border-top:1px solid var(--line);font-size:13.5px;color:var(--mute);padding:18px 0 28px}
+footer p{margin:0;max-width:80ch}
+#tip.keytip{background:light-dark(#FFF4EC,#3A2618);color:var(--ink);border:2px solid var(--coral);box-shadow:0 6px 24px #E68B5455}
+#tip.keytip b{color:light-dark(#B4561F,#F2B48A);font-size:17px}#tip.keytip small{color:var(--mute)}#tip.keytip .art{color:light-dark(#B4561F,#F2B48A)}
+.phrbadge{display:inline-block;background:#6FB7B8;color:#0B2B2F;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-bottom:4px}
+.keybadge{display:inline-block;background:var(--coral);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin-bottom:4px}
+.vh{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font:700 17px 'Pretendard',sans-serif;margin:18px 0 6px}.vh small{font-weight:400;color:var(--mute)}
+.cpbar{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap}.cpbar button{min-height:36px;font-size:13.5px;padding:0 12px;border-radius:12px}
+#allW summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.toggles .tapcall{flex-basis:100%;margin:2px 0 0;padding:8px 12px;font-size:14.5px}
+.tapcall{display:flex;gap:10px;align-items:flex-start;background:light-dark(#FDEBDD,#3A2618);border:1.5px solid var(--coral);border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:15.5px;line-height:1.5}
+.tapcall b{color:light-dark(#A4501F,#F2B48A)}.tapico{font-size:20px;line-height:1.2}
+.tapmini{margin:-4px 0 12px;font-size:14px;color:light-dark(#A4501F,#F2B48A);font-weight:600}
+.q .opts{display:grid;gap:8px;margin-top:10px}
+.opt{background:var(--bg)!important;border:1.5px solid var(--line)!important;border-radius:12px!important;padding:12px 14px!important;grid-template-columns:32px minmax(0,1fr)!important;gap:2px 10px!important}
+.opt>b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--card);color:var(--ink)!important;font-size:14px;padding:0!important;margin-top:4px}
+.opt .ofr{line-height:1.75}
+.opt .ko{color:var(--ink);font-size:15px;margin-top:4px;padding-top:6px;border-top:1px dashed var(--line)}
+.opt .ko::before{content:"해석 ";font-size:12px;font-weight:600;color:var(--mute);margin-right:4px}
+.opt .notes{margin:6px 0 0;padding:6px 10px 6px 24px;background:var(--card);border-radius:8px;font-size:13.5px}
+.chunkko .ofr .ck .k,.chunkko .qf .ck .k{color:var(--mute)}
+.opt.ok{border-color:light-dark(#3E8E68,#5FB98C)!important;background:light-dark(#EEF7F1,#16291F)!important}
+.opt.ok>b{background:light-dark(#3E8E68,#5FB98C);color:#fff!important}
+.opt.no{border-color:var(--red)!important;background:light-dark(#FCEDEA,#3A1719)!important}
+.opt.no>b{background:var(--red);color:#fff!important}
+.hideans .opt.ok{border-color:var(--line)!important;background:var(--bg)!important}.hideans .opt.ok>b{background:var(--card);color:var(--ink)!important}
+.hideans .opt:hover{border-color:var(--teal)!important}
+.q .qk{color:var(--ink)}
+footer b{color:var(--ink);margin-right:6px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+#gate{display:flex;flex-direction:column;gap:8px;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+#gate input,#admin input{flex:1 1 170px;font:500 16px "Inter","Pretendard",sans-serif;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+#code{letter-spacing:.06em;text-transform:uppercase}
+#gateMsg.err,#admMsg.err{color:var(--red)}
+#gateOk{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14.5px;padding:10px 14px;border-radius:14px;background:light-dark(#EEF7F1,#16291F);border:1.5px solid light-dark(#3E8E68,#5FB98C)}
+#gateOk b{color:light-dark(#2F7655,#7FD0A6)}
+#gateOk button{min-height:36px;font-size:13.5px;margin-left:auto;border-radius:12px}
+#gate[hidden],#gateOk[hidden],#admin[hidden],#admNew[hidden]{display:none}
+#admin{padding-bottom:48px}
+#admin h2{margin-top:0}
+#admin .row{margin:10px 0}
+#admNew{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 14px;border:1.5px solid var(--coral);border-radius:14px;background:light-dark(#FDEBDD,#3A2618);margin:10px 0}
+#admNew code,#admList code{font:600 17px "Inter",monospace;letter-spacing:.06em}
+#admList button{min-height:36px;font-size:13.5px;border-radius:12px;margin:0 4px 4px 0}
+#admList tr.off td{color:var(--mute)}#admList tr.off code{text-decoration:line-through}
+#admList button.sure{border-color:var(--red);color:var(--red)}
+#usage mark.hl{background:light-dark(#FFE38A,#6B5A1A);color:inherit;padding:1px 4px;border-radius:4px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+<h1>TCF Canada C.E 분석기</h1>
+<p>TCF Canada 모의고사 독해 지문과 문제를 넣으면<br>해석, 슬래시 끊어읽기, 단어장, 문제 해설까지 한 번에 보여 줍니다.</p>
+<p class="by">만든 사람 Threads <a href="https://www.threads.net/@bom26.ca">@bom26.ca</a> · 오류 제보 및 문의 <a href="mailto:bom26.ca@gmail.com">bom26.ca@gmail.com</a></p>
+</div></header>
+
+<main class="wrap">
+<aside>
+<div id="gate">
+<label class="t" for="code">이용 코드</label>
+<form class="row" id="codeForm"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="예: 7KQ2M-X9D4P" aria-describedby="gateMsg"><button type="submit" id="codeGo">확인</button></form>
+<p class="note" id="gateMsg">구매 안내 메일에 있는 코드를 넣으면 TCF Canada 모의고사 해설이 열려요.</p>
+</div>
+<div id="gateOk" hidden><span><b>이용 코드 확인됨</b> <span id="gateWho">모의고사 해설이 열려 있어요.</span></span><button type="button" id="codeOff">코드 지우기</button></div>
+<label class="t" for="src">지문 + 문제 붙여넣기</label>
+<textarea id="src" placeholder="Collez ici le document et les questions…&#10;&#10;지문, 질문, 보기 A~D까지 문제 전체를 그대로 붙여넣으세요."></textarea>
+<div class="row">
+<label class="file"><input type="file" id="img" accept="image/*">캡처 이미지 올리기</label>
+<button id="clear" type="button">지우기</button>
+</div>
+<div class="thumb" id="thumb" hidden></div>
+<button class="go" id="go" type="button">분석하기</button>
+<div class="bar"><i id="prog"></i></div>
+<div id="status" role="status"></div>
+<div id="usage" role="alert"><span id="usageTxt">TCF Canada 모의고사 문제 및 선택지 전체가 아니라서, 분석에 <b>각자의 Claude 사용량</b>이 쓰입니다. 괜찮으신가요? 만약 일부 지문만 발췌하셨다면 <mark class="hl"><b>지문과 선택지 전체를 복사&amp;붙여넣기 해주세요.</b></mark></span><div class="row"><button type="button" class="go" id="usageGo">Claude로 분석하기</button><button type="button" id="usageNo">취소</button></div></div>
+<p class="note">이 페이지에서는 TCF Canada 모의고사 해설을 볼 수 있어요. 다른 지문이나 사진은 분석하지 않아요.</p>
+<p class="note">AI 해설이라 가끔 틀릴 수 있어요.</p>
+<p class="note">이용 코드는 구매하신 분 한 사람용이에요. 코드가 여러 사람에게 퍼지면 그 코드는 꺼질 수 있어요.</p>
+</aside>
+
+<section id="out" aria-live="polite">
+<div class="toggles">
+<label><input type="checkbox" id="tSlash">슬래시</label>
+<label><input type="checkbox" id="tChunk">끊어읽기 해석</label>
+<label><input type="checkbox" id="tKo">문장 해석</label>
+<label><input type="checkbox" id="tNotes">문법 설명</label>
+<label><input type="checkbox" id="tUnder">밑줄</label>
+<label><input type="checkbox" id="tPhr"><span class="phrsw">숙어·구동사</span></label>
+<label><input type="checkbox" id="tSolve">풀이 모드</label>
+<p class="tapcall"><span><b>모든 단어를 눌러 보세요.</b> 밑줄 없는 단어도 누르면 뜻이 나와요. 질문과 보기 속 단어도 돼요.</span></p>
+</div>
+<div id="res"></div>
+</section>
+</main>
+<footer><div class="wrap">
+<p><b>만든 사람</b>Bom · Threads <a href="https://www.threads.net/@bom26.ca">@bom26.ca</a></p>
+<p style="margin-top:6px"><b>이용 안내</b> 이 페이지와 여기서 제공하는 분석 자료는 개인 학습용으로만 제공됩니다. 영리 목적의 이용(유료 강의·교재·서비스에 사용, 재판매, 무단 복제·배포)은 허용하지 않습니다. 시험 지문과 문제의 저작권은 각 권리자에게 있습니다. 본 서비스는 입력된 원본 데이터를 서버에 저장하거나 재배포하지 않습니다. 이 페이지는 TCF 시험 주관 기관(France Éducation international)과 관련 없는 비공식 개인 학습 도구입니다.</p>
+</div></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=null,imgBlob=null,busy=false;
+
+const DEMO={title:"몬트리올 공공도서관의 새 서비스 안내",type:"안내문",level:"B1",demo:true,
+sentences:[
+{chunks:[{fr:"À partir du 1er février,",ko:"2월 1일부터"},{fr:"les [[usagers]] de la bibliothèque municipale",ko:"시립 도서관 이용자들은"},{fr:"pourront {{[[emprunter]] [[gratuitement]] des outils}}",ko:"무료로 공구를 빌릴 수 있을 것이다"},{fr:"comme des perceuses ou des échelles.",ko:"드릴이나 사다리 같은"}],ko:"2월 1일부터 시립 도서관 이용자들은 드릴이나 사다리 같은 공구를 무료로 빌릴 수 있게 됩니다.",notes:["pourront = pouvoir의 단순미래 3인칭 복수 → '~할 수 있을 것이다'","comme des ~ : '~와 같은' 예시를 드는 표현"]},
+{chunks:[{fr:"Pour en [[profiter]],",ko:"그것을 이용하려면"},{fr:"il suffit de présenter",ko:"제시하기만 하면 된다"},{fr:"une carte de membre {{valide}}",ko:"유효한 회원 카드를"},{fr:"au comptoir de prêt.",ko:"대출 데스크에서"}],ko:"이용하려면 대출 데스크에서 유효한 회원 카드를 제시하기만 하면 됩니다.",notes:["en profiter : en = de ce service (profiter de qc)","il suffit de + 동사원형 : '~하기만 하면 된다' (비인칭 구문)"]},
+{chunks:[{fr:"Les outils doivent être [[rapportés]]",ko:"공구는 반납되어야 한다"},{fr:"dans un [[délai]] de sept jours.",ko:"7일 기한 내에"}],ko:"공구는 7일 이내에 반납해야 합니다.",notes:["doivent être rapportés : devoir + 수동태(être + p.p.) → '반납되어야 한다'"]}],
+translation:"2월 1일부터 시립 도서관 이용자들은 드릴이나 사다리 같은 공구를 무료로 빌릴 수 있게 됩니다. 이용하려면 대출 데스크에서 유효한 회원 카드를 제시하기만 하면 됩니다. 공구는 7일 이내에 반납해야 합니다.",
+vocab:[{fr:"prêt",surface:"prêt",pos:"명사 m.",ko:"대여, 빌려줌",tip:"emprunter(빌리다)의 명사적 짝. 보기에서 지문 표현을 바꿔 쓸 때 자주 등장",key:true},{fr:"gratuit",surface:"gratuit",pos:"형용사",ko:"무료의",tip:"gratuitement(무료로)의 형용사형",key:true},{fr:"emprunter",surface:"emprunter",pos:"동사",ko:"빌리다",tip:"prêter(빌려주다)의 반대. 명사형 prêt(대여)와 함께 보기에 자주 바뀌어 나옴",key:true},{fr:"gratuitement",surface:"gratuitement",pos:"부사",ko:"무료로",tip:"gratuit(무료의)의 부사형. sans frais와 같은 뜻",key:true},{fr:"usager",surface:"usagers",pos:"명사 m.",ko:"이용자",tip:"서비스·시설 이용자. utilisateur보다 공공서비스에 자주 씀"},{fr:"profiter de",surface:"profiter",pos:"동사",ko:"~을 이용하다, 누리다",tip:"profiter de l'occasion 기회를 활용하다"},{fr:"rapporter",surface:"rapportés",pos:"동사",ko:"도로 가져오다, 반납하다",tip:"rendre와 비슷. 수익을 내다라는 뜻도 있음"},{fr:"délai",surface:"délai",pos:"명사 m.",ko:"기한, 기간",tip:"dans un délai de ~ : ~ 이내에"}],
+questions:[{q:"Que propose la bibliothèque ?",q_ko:"도서관은 무엇을 제공하는가?",chunks:[{fr:"Que propose",ko:"무엇을 제공하는가"},{fr:"la bibliothèque ?",ko:"도서관은"}],notes:["Que + 동사 + 주어 : 의문사 que 뒤에서 주어와 동사가 도치됨"],
+options:[{k:"A",fr:"Des cours de bricolage.",ko:"DIY 수업",chunks:[{fr:"Des cours",ko:"수업들"},{fr:"de bricolage.",ko:"손수 만들기의"}],notes:["bricolage : 집수리·만들기 같은 손작업"]},
+{k:"B",fr:"Le prêt gratuit d'outils.",ko:"공구 무료 대여",chunks:[{fr:"Le [[prêt]] [[gratuit]]",ko:"무료 대여"},{fr:"d'outils.",ko:"공구의"}],notes:["지문의 emprunter gratuitement을 명사 prêt gratuit로 바꿔 말함"]},
+{k:"C",fr:"La vente d'outils à bas prix.",ko:"저가 공구 판매",chunks:[{fr:"La vente d'outils",ko:"공구 판매"},{fr:"à bas prix.",ko:"낮은 가격에"}],notes:["à bas prix : 싼값에"]},
+{k:"D",fr:"Une nouvelle carte de membre.",ko:"새 회원 카드",chunks:[{fr:"Une nouvelle carte",ko:"새 카드"},{fr:"de membre.",ko:"회원의"}],notes:[]}],answer:"B",why:"1번 문장 'emprunter gratuitement des outils'(공구를 무료로 빌리다)가 근거. emprunter(빌리다)=prêt(대여)로 바꿔 쓴 패러프레이즈. 회원 카드는 '새로' 만드는 것이 아니라 기존의 유효한 카드를 제시하는 것이므로 D는 오답."}]};
+
+const PROMPT=`너는 TCF Canada 독해(Compréhension écrite) 전문 한국인 강사다. 아래 입력(텍스트 및/또는 이미지)은 TCF CE 지문과 문제다. 한국인 학습자를 위해 분석하고, 오직 JSON 하나만 출력하라(코드블록·설명 금지).
+
+형식:
+{"title":"지문 주제 한국어 한 줄","type":"글 종류(광고, 이메일, 기사 등)","level":"추정 CEFR 레벨",
+"sentences":[{"chunks":[{"fr":"프랑스어 의미 단위","ko":"그 덩어리의 직역"}],"ko":"문장 전체의 자연스러운 해석","notes":["구문분석 설명: 시제·법·대명사 en/y/le 지시 대상·관계대명사·수동태·관용 구문 등"]}],
+"translation":"지문 전체의 자연스러운 한국어 번역",
+"vocab":[{"fr":"사전형(원형, 명사는 관사 없이)","surface":"지문에 나온 형태 그대로","pos":"품사(명사 m./f., 동사, 형용사, 부사, 표현 등)","ko":"한국어 뜻","tip":"짧은 용법·유의어·TCF 빈출 포인트","key":true}],
+"questions":[{"q":"문제 원문","q_ko":"문제 해석","chunks":[{"fr":"질문의 의미 단위","ko":"직역"}],"notes":["질문 구문 설명 0~2개"],"options":[{"k":"A","fr":"보기 원문","ko":"보기 해석","chunks":[{"fr":"보기의 의미 단위","ko":"직역"}],"notes":["보기 구문 설명 0~2개"]}],"answer":"정답 기호","why":"한국어 해설: 근거 문장 인용, 패러프레이즈 설명, 오답 이유","amb":"정답이 애매할 때만: 어떤 보기와 왜 헷갈리는지 한 문장. 애매하지 않으면 빈 문자열"}]}
+
+규칙:
+1. 지문(문제·보기 제외)의 모든 문장을 빠짐없이 순서대로 sentences에 넣는다. 입력에 띄어쓰기가 빠져 단어가 붙어 있거나(예: 'municipalepourront', 'février,les') 단어 중간이 띄어져 있으면 바로잡아 쓴다. 각 문장의 chunks의 fr을 공백으로 이으면 원문 문장이 그대로 복원되어야 한다(문장부호 포함).
+2. chunks는 슬래시 끊어읽기용 의미 단위다: 주어부 / 동사구 / 목적어 / 전치사구 / 종속절·관계절 / 부사구 단위로 2~7단어 정도.
+3. chunks의 fr 안에서 vocab에 넣은 단어는 지문에 나온 형태 그대로 [[ ]]로 감싼다. 정답의 근거가 되는 구절은 {{ }}로 감싼다. {{ }} 안에 [[ ]]는 넣어도 되지만 반대는 안 된다. 문제가 없으면 {{ }}는 쓰지 않는다.
+4. vocab은 B1 이상 학습자가 모를 만한 단어·표현 8~25개. 각 항목의 surface는 [[ ]] 안의 글자와 정확히 같아야 한다. key는 정답을 고르거나 오답을 거르는 데 꼭 필요한 단어면 true(문제마다 2~6개), 나머지는 false.
+5. notes는 문장마다 1~3개, 학습에 도움 되는 핵심만.
+6. 질문과 각 보기도 지문처럼 chunks(1~3개, 이으면 원문 복원)와 notes로 분석하고, 그 안의 vocab 단어는 [[ ]]로 표시한다({{ }}는 쓰지 않음). 문제가 없으면 questions는 빈 배열. 정답을 확신할 수 없으면 why에 그렇게 밝힌다.
+
+입력:
+`;
+
+/* markers from Claude: [[vocab]] {{evidence}} */
+function mark(s,V){
+  return esc(s).replace(/\[\[(.+?)\]\]/g,(m,w)=>{const i=V.findIndex(v=>String(v.surface||v.fr).toLowerCase()===w.toLowerCase());return `<u class="v${V[i]?.key?' key':''}" data-v="${i}" tabindex="0">${w}</u>`})
+               .replace(/\{\{(.+?)\}\}/g,'<mark class="e">$1</mark>');
+}
+
+const vtab=(L,cap,cls,g)=>L.length?`<h3 class="vh">${cap} <small>${L.length}개</small><span class="cpbar"><button type="button" class="cpV" data-g="${g}" data-m="short">단어·뜻 복사</button><button type="button" class="cpV" data-g="${g}" data-m="full">전체 복사</button></span></h3><table class="stack"><thead><tr><th>단어</th><th>품사</th><th>뜻</th><th>메모</th></tr></thead><tbody>
+  ${L.map(v=>`<tr class="${cls}"><td class="w">${withArt(v.fr,v.pos)}</td><td class="p">${esc(v.pos)}</td><td>${esc(v.ko)}</td><td>${esc(v.tip)}</td></tr>`).join('')}</tbody></table>`:'';
+const chunked=(arr,V)=>arr?.length?arr.map(c=>`<span class="ck"><span>${c.html??mark(c.fr,V)}</span><span class="k">${esc(c.ko)}</span></span>`).join(' <span class="sl" aria-hidden="true">/</span> '):'';
+const notesHtml=n=>(n||[]).length?`<ul class="notes">${n.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+function render(d){
+  cur=d;
+  const S=d.sentences||[],V=d.vocab||[],Q=d.questions||[];
+  $('#res').innerHTML=`
+  <h2 class="top">${esc(d.title||'분석 결과')}</h2>
+  ${d.demo?'<p id="demoNote">이 페이지를 위해 새로 지은 예시 지문과 샘플 분석이에요. 왼쪽에 실제 문제를 넣어 보세요.</p>':''}
+  <div class="meta">${d.pre?'<span class="chip pre">TCF Canada 모의고사</span>':''}${d.type?`<span class="chip">${esc(d.type)}</span>`:''}${d.level?`<span class="chip">난이도 ${esc(d.level)}</span>`:''}<span class="chip">${S.length}문장</span><span class="chip">단어 ${V.length}개</span>${Q.length?`<span class="chip">문제 ${Q.length}개</span>`:''}</div>
+  <h2>구문분석 <small>슬래시로 끊어 읽기</small></h2>
+  <div class="legend">${V.some(v=>v.key)?'<span><u class="v key">빨간 밑줄</u> 정답 핵심 단어</span>':''}<span><u class="v">파란 밑줄</u> 학습 단어</span>${Q.length?'<span><mark class="e lg">형광 물결</mark> 정답 근거<span class="solveonly"> (풀이 모드: 보기를 고르면 표시돼요)</span></span>':''}</div>
+  ${S.map((s,i)=>`<div class="sent"><div class="n">${i+1}</div><div>
+    <div class="fr">${chunked(s.chunks,V)}</div>
+    <div class="ko">${esc(s.ko)}</div>
+    ${(s.notes||[]).length?`<ul class="notes">${s.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+  </div></div>`).join('')}
+  <h2>전체 해석</h2>
+  <div class="full">${esc(d.translation)}</div>
+  ${Q.length?`<h2>문제 풀이</h2><p class="solvehint" id="solveHint" hidden>보기를 눌러 답을 고르면 정답과 해설이 나와요.</p>${Q.map((q,i)=>`<div class="q"><div class="qf">${i+1}. ${chunked(q.chunks,V)||esc(q.q)}</div><div class="qk ko">${esc(q.q_ko)}</div>${notesHtml(q.notes)}
+    <div class="opts">${(q.options||[]).map(o=>`<div role="button" tabindex="0" class="opt${String(o.k).trim()===String(q.answer).trim()?' ok':''}" data-k="${esc(String(o.k).trim())}"><b>${esc(o.k)}</b><div><div class="ofr">${chunked(o.chunks,V)||esc(o.fr)}</div><div class="ko">${esc(o.ko)}</div>${notesHtml(o.notes)}</div></div>`).join('')}</div>
+    <div class="why">${q.amb?`<div class="amb"><b>⚠ 정답이 애매한 문제</b> ${esc(q.amb)}</div>`:''}<b>정답 ${esc(q.answer)}</b> · ${esc(q.why)}</div></div>`).join('')}`:''}
+  <h2>단어장 <small>${V.length}개</small></h2>
+  <p class="note artnote">명사 앞의 <span class="art">관사</span>는 성별을 함께 외우라고 붙였어요. 자음으로 시작하면 정관사 <span class="art">le</span>(남성)·<span class="art">la</span>(여성), 모음이나 h로 시작하면 l'로 줄어 성별이 안 보이니 부정관사 <span class="art">un</span>(남성)·<span class="art">une</span>(여성)로 적었어요. 복수형만 쓰는 명사는 <span class="art">les</span>, 남녀 모두 쓰는 명사는 <span class="art">le·la</span> / <span class="art">un·une</span>예요.</p>
+  ${vtab(V.filter(v=>v.key),'정답 핵심 단어','kr','key')}${vtab(V.filter(v=>!v.key),'학습 단어','','learn')}
+  <details class="all" id="allW"><summary>지문의 모든 단어 보기<span class="cpbar"><button type="button" class="cpV" data-g="all" data-m="short">단어·뜻 복사</button><button type="button" class="cpV" data-g="all" data-m="full">전체 복사</button></span></summary><div id="allBody">불러오는 중…</div></details>
+`;
+  setSolve();
+  document.querySelectorAll('.q').forEach((box,i)=>box.querySelectorAll('.opt').forEach(b=>b.onclick=e=>{
+    const r=$('#res');if(!r.classList.contains('hideans'))return;
+    e.stopPropagation();hideTip();
+    if(b.dataset.k!==String(Q[i].answer).trim())b.classList.add('no');
+    r.classList.remove('hideans');const h=$('#solveHint');if(h)h.hidden=true;
+  }));
+  document.querySelectorAll('.opt').forEach(b=>b.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===b){e.preventDefault();b.click()}});
+  $('#allW').ontoggle=e=>{if(e.target.open)fillAll()};
+  document.querySelectorAll('.cpV').forEach(btn=>btn.onclick=async e=>{
+    e.preventDefault();e.stopPropagation();   // buttons inside <summary> must not toggle it
+    const full=btn.dataset.m==='full',g=btn.dataset.g,label=btn.textContent;
+    let lines;
+    if(g==='all'){
+      const rows=(await allRows()).filter(r=>r[1]&&r[1][2]&&r[1][0]!=='?');
+      lines=rows.map(([x,[l,p,k]])=>full?`${x}\t${withArtT(l||x,p)}\t${p}\t${k}`:`${withArtT(l||x,p)}\t${k}`);
+      lines=[...new Set(lines)];
+      const ph=await allPhrases().catch(()=>[]);
+      if(ph.length)lines=['[숙어·구동사·연어]',...ph.map(([f,p,k])=>full?`${f}\t${p||'표현'}\t${k}`:`${f}\t${k}`),'','[단어]',...lines];
+    }else{
+      const L=V.filter(v=>g==='key'?v.key:!v.key);
+      lines=L.map(v=>full?`${withArtT(v.fr,v.pos)}\t${v.pos}\t${v.ko}\t${v.tip||''}`:`${withArtT(v.fr,v.pos)}\t${v.ko}`);
+    }
+    const t=lines.join('\n')+'\n\n출처: TCF Canada C.E 분석기 · Bom (Threads @bom26.ca) · 개인 학습용';
+    try{await navigator.clipboard.writeText(t);btn.textContent='복사됨'}catch{btn.textContent='복사 안 됨'}
+    setTimeout(()=>btn.textContent=label,1500);
+  });
+}
+
+/* ---------- pre-analysed lookup (no passage text is stored; the learner's own text is laid out) ---------- */
+const normT=t=>t.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return(h>>>0).toString(36)};
+let idxP=null;
+const loadIdx=()=>idxP||=fetch('data/index.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{idxP=null;return null});
+const tests={};
+const loadTest=t=>tests[t]||=fetch(`data/t${String(t).padStart(2,'0')}.json`).then(r=>r.json()).then(openFile).catch(e=>{delete tests[t];throw e});
+
+/* ---------- buyer codes ----------
+   data/tNN.json are locked with one data key. Each buyer code opens a copy of that key
+   kept in codes.json; turning a code off removes that copy. */
+let dataKey=null;
+const LS='tcf_access',CA='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const normCode=s=>String(s||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/U/g,'V').replace(/[^0-9A-Z]/g,'');
+const fmtCode=c=>c.slice(0,5)+'-'+c.slice(5);
+const b64e=u=>{const a=new Uint8Array(u);let s='';for(const x of a)s+=String.fromCharCode(x);return btoa(s)};
+const withTime=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('시간 초과')),ms))]);
+// codes.json lists every code that is on: id -> the data key wrapped with that code. Turning a code off removes its line.
+const getCodes=()=>withTime(fetch('codes.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),15000).then(j=>j.codes||{});
+async function openFile(d){
+  if(!d||!d.ct)return d;
+  if(!dataKey)throw new Error('locked');
+  const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},dataKey,b64(d.ct));
+  return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
+}
+async function deriveCode(c){
+  const S=crypto.subtle,enc=new TextEncoder();
+  const base=await S.importKey('raw',enc.encode(c),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await S.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('tcf-code-v1'),iterations:150000},base,512));
+  return {id:[...bits.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''),
+          wk:await S.importKey('raw',bits.slice(32),'AES-GCM',false,['encrypt','decrypt'])};
+}
+async function setKey(raw){dataKey=raw?await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']):null;for(const k in tests)delete tests[k]}
+const gm=(t,err)=>{$('#gateMsg').textContent=t;$('#gateMsg').classList.toggle('err',!!err)};
+function showGate(){const on=!!dataKey;$('#gate').hidden=on;$('#gateOk').hidden=!on;
+  }
+async function tryCode(input){
+  const c=normCode(input);
+  if(c.length!==10)return {err:'코드는 영문과 숫자 10자예요. 안내 메일의 코드를 그대로 넣어 주세요.'};
+  const {id,wk}=await deriveCode(c);
+  let all;try{all=await getCodes()}catch{return {err:'코드를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}}
+  const d=all[id];
+  if(!d)return {err:'맞는 코드가 아니거나 지금은 쓸 수 없는 코드예요.'};
+  try{return {c,raw:new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(d.iv)},wk,b64(d.w)))}}
+  catch{return {err:'맞는 코드가 아니에요.'}}
+}
+async function forget(msg){await setKey(null);try{localStorage.removeItem(LS)}catch{}showGate();gm(msg,msg!==GM0)}
+const GM0='구매 안내 메일에 있는 코드를 넣으면 TCF Canada 모의고사 해설이 열려요.';
+$('#codeForm').onsubmit=async e=>{
+  e.preventDefault();const b=$('#codeGo');if(b.disabled)return;b.disabled=true;gm('코드 확인 중…');
+  try{
+    const r=await tryCode($('#code').value);
+    if(r.err){gm(r.err,true);return}
+    await setKey(r.raw);try{localStorage.setItem(LS,JSON.stringify({c:r.c,k:b64e(r.raw)}))}catch{}
+    $('#code').value='';gm(GM0);showGate();st('코드가 확인됐어요. 모의고사 문제를 붙여넣고 분석하기를 눌러 보세요.');
+  }catch(err){gm('코드를 확인하지 못했어요. '+(err?.message||err),true)}
+  finally{b.disabled=false}
+};
+$('#codeOff').onclick=()=>forget(GM0);
+async function restore(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(LS))}catch{}
+  if(!s?.c||!s?.k)return;
+  try{await setKey(b64(s.k));showGate()}catch{return}
+  // check the saved code is still on; drop it only when the database says it is gone
+  try{const {id}=await deriveCode(s.c);const all=await getCodes();
+    if(!all[id])forget('저장된 이용 코드를 지금은 쓸 수 없어요. 아래 메일로 문의해 주세요.');
+  }catch{}
+}
+
+
+
+const isA=ch=>/[\p{L}\p{N}]/u.test(ch),isWS=ch=>/\s/.test(ch),OPEN='«“‘([¿¡';
+/* Pre-made analyses are encrypted; the key comes from the passage letters themselves,
+   so they open only for someone who pastes that passage. */
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(id,e,C,starts){
+  const enc=new TextEncoder(),S=crypto.subtle;
+  for(let j=0;j<e.s.length;j++){const [b,en]=e.s[j];
+    for(const st of starts){const seg=C.slice(st+b,st+en);if(st+b<0||seg.length!==en-b)continue;
+      try{
+        const k=await S.importKey('raw',await S.digest('SHA-256',enc.encode(`tcf1|${id}|${j}|${seg}`)),'AES-GCM',false,['decrypt']);
+        const dk=await S.importKey('raw',await S.decrypt({name:'AES-GCM',iv:b64(e.w[j][0])},k,b64(e.w[j][1])),'AES-GCM',false,['decrypt']);
+        const z=await S.decrypt({name:'AES-GCM',iv:b64(e.iv)},dk,b64(e.ct));
+        return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).text());
+      }catch{}}}
+  return null;
+}
+async function findPre(text){
+  const idx=await loadIdx();if(!idx)return null;
+  const src=text.normalize('NFC');
+  const P=[];let C='';                       // letters only, with their place in src
+  for(let i=0;i<src.length;i++){const ch=src[i];if(isA(ch)){C+=ch.toLowerCase();P.push(i)}}
+  const maps={};
+  const posOf=(h,len)=>{if(!maps[len]){const m=new Map();for(let i=0;i+len<=C.length;i++){const x=fnv(C.slice(i,i+len));if(!m.has(x))m.set(x,i)}maps[len]=m}return maps[len].get(h)};
+  const cands=[];
+  for(const [id,n,hs] of idx.items){
+    if(n>C.length+10)continue;
+    const len=Math.min(idx.k,n);let hit=0,start=null;const starts=new Set();
+    for(const [h,o] of hs){const p=posOf(h,len);if(p!==undefined){hit++;if(start===null)start=p-o;starts.add(p-o)}}
+    const sc=hit/hs.length;
+    if(sc>=0.6)cands.push({id,n,sc,start,starts});
+  }
+  // similar passages can share sentences: try the best match first, keep the one that opens
+  cands.sort((x,y)=>y.sc-x.sc);
+  if(cands.length&&!dataKey)return {locked:true};
+  let best=null,a=null;
+  for(const c of cands.slice(0,5)){
+    const e=(await loadTest(+c.id.split('-')[0]))[c.id];if(!e)continue;
+    a=await unlock(c.id,e,C,[...c.starts]);if(a){best=c;break}
+  }
+  if(!a)return null;
+  return layout(a,src,P,Math.max(0,best.start),text);
+}
+
+/* Rebuild the passage from the learner's own characters, using per-word letter counts.
+   Spaces come from the data, so missing or extra spaces in the pasted text are repaired. */
+function reader(src,c){
+  return L=>{
+    let out='',n=0;
+    while(c<src.length&&isWS(src[c]))c++;
+    while(c<src.length&&n<L){const ch=src[c++];if(isWS(ch)){if(/^[«“]+$/.test(out))out+='\u00a0';continue}out+=ch;if(isA(ch))n++}
+    for(;;){
+      while(c<src.length&&!isWS(src[c])&&!isA(src[c])&&!OPEN.includes(src[c]))out+=src[c++];
+      // French spaced punctuation ( ? ! : ; » ) belongs to the word before it
+      let k=c;while(k<src.length&&/[ \t\u00a0\u202f]/.test(src[k]))k++;
+      if(k>c&&k<src.length&&/[?!:;»”%]/.test(src[k])){out+=' ';c=k;continue}
+      return out;
+    }
+  };
+}
+function chunksFrom(data,word,V){
+  return data.map(ch=>{
+    const m=ch.m||[];
+    const html=(ch.w||[]).map((L,w)=>{
+      let h=esc(word(L));
+      const vr=m.find(([s,l,v])=>v>=0&&w>=s&&w<s+l),er=m.find(([s,l,v])=>v<0&&w>=s&&w<s+l);
+      if(vr)h=`<u class="v${V[vr[2]]?.key?' key':''}" data-v="${vr[2]}" tabindex="0">${h}</u>`;
+      if(er)h=`<mark class="e">${h}</mark>`;
+      return h;
+    }).join(' ');
+    return {html,ko:ch.ko};
+  });
+}
+// lay one line (question or option) when its letters match the stored word lengths
+function layLine(data,line,V){
+  if(!data||!line)return null;
+  const src=line.normalize('NFC');let n=0,first=-1;
+  for(let i=0;i<src.length;i++)if(isA(src[i])){n++;if(first<0)first=i}
+  if(n!==data.reduce((t,c)=>t+(c.w||[]).reduce((x,y)=>x+y,0),0))return null;
+  let c=first;while(c>0&&!isWS(src[c-1])&&!isA(src[c-1]))c--;
+  return chunksFrom(data,reader(src,c),V);
+}
+function layout(a,src,P,l0,text){
+  const V=a.v||[];
+  let c=P[l0]??src.length;
+  while(c>0&&!isWS(src[c-1])&&!isA(src[c-1]))c--;   // opening quote etc. before the first word
+  // French « with a space before the first word
+  {let k=c;while(k>0&&/[ \u00a0\u202f]/.test(src[k-1]))k--;if(k>0&&'«“'.includes(src[k-1])){c=k-1;while(c>0&&!isWS(src[c-1])&&!isA(src[c-1]))c--}}
+  const word=reader(src,c);
+  const sentences=a.s.map(s=>({ko:s.ko,notes:s.nt||[],chunks:chunksFrom(s.c,word,V)}));
+  // question and options from the learner's own text
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const opt={};let firstA=-1;
+  lines.forEach((l,i)=>{const mm=l.match(/^([A-D])\s*[\.\)]\s*(.+)$/);if(mm){opt[mm[1]]=mm[2];if(mm[1]==='A')firstA=i}});
+  const ql=firstA>0?lines[firstA-1]:'';
+  return {pre:true,title:a.ti,type:a.ty,level:a.lv,sentences,translation:a.tr,vocab:V,
+    questions:[{q:ql,q_ko:a.qk,chunks:layLine(a.qc,ql,V),notes:a.qn||[],
+      options:'ABCD'.split('').map((k,i)=>({k,fr:opt[k]||'',ko:(a.ok||[])[i]||'',chunks:layLine(a.oc?.[i]?.c,opt[k],V),notes:a.oc?.[i]?.nt||[]})),
+      answer:a.a,why:a.why,amb:a.am||''}]};
+}
+
+/* ---------- dictionary: every word ---------- */
+let dictP=null;const loadDict=()=>dictP||=fetch('data/dict.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+const parts=w=>{const whole=normT(w);const ps=w.split(/['’`]/).map(normT).filter(Boolean);return {whole,ps}};
+// this passage's own vocabulary fills gaps in the shared dictionary
+function vocabMap(){const M={};for(const v of cur?.vocab||[]){const g=[v.fr,v.pos,v.ko],sf=String(v.surface||v.fr);
+  M[normT(sf)]??=g;const ps=sf.split(/['’`]/).map(normT).filter(Boolean);if(ps.length>1)M[ps[ps.length-1]]??=g}return M}
+async function gloss(w){
+  const D0=await loadDict(),VM=vocabMap(),D=x=>D0[x]||VM[x],{whole,ps}=parts(w),out=[];
+  if(D(whole))return [[w,D(whole)]];
+  for(const x of (ps.length>1?ps:[whole])){if(D(x))out.push([x,D(x)]);else for(const h of x.split('-'))if(D(normT(h)))out.push([h,D(normT(h))])}
+  if(!out.length&&w.includes('-'))for(const h of w.split('-'))if(D(normT(h)))out.push([h,D(normT(h))]);
+  return out;
+}
+function wordAt(e){
+  let node,off;
+  if(document.caretPositionFromPoint){const c=document.caretPositionFromPoint(e.clientX,e.clientY);if(!c)return null;node=c.offsetNode;off=c.offset}
+  else if(document.caretRangeFromPoint){const c=document.caretRangeFromPoint(e.clientX,e.clientY);if(!c)return null;node=c.startContainer;off=c.startOffset}
+  else return null;
+  if(!node||node.nodeType!==3)return null;
+  const t=node.textContent,ok=ch=>ch&&/[\p{L}\p{N}'’\-]/u.test(ch);let a=off,b=off;
+  while(a>0&&ok(t[a-1]))a--;while(b<t.length&&ok(t[b]))b++;
+  if(a===b)return null;
+  const rg=document.createRange();rg.setStart(node,a);rg.setEnd(node,b);
+  return {w:t.slice(a,b).replace(/^['’\-]+|['’\-]+$/g,''),rect:rg.getBoundingClientRect(),node,a};
+}
+/* nouns get an article so the gender is learned with the word:
+   le/la before a consonant, un/une before a vowel or h (l' would hide the gender), les for plurals */
+function artOf(fr,pos){
+  const w=String(fr||'').trim();
+  // accepts "n.m.", "n.f. pl.", "명사 m.", "명사 f. (복수)", "명사 m./f."
+  const p=String(pos||'').replace(/\s/g,'').toLowerCase().replace(/^명사/,'n.').replace(/\(복수\)/,'pl').replace(/^n\.\.?/,'n.');
+  if(!w||/^(le|la|les|un|une|des|l['’]|du|de la)\b/i.test(w))return '';
+  const m=p.match(/^n\.(m|f)\.?(\/(?:n\.)?(m|f)\.?)?(pl)?/);if(!m)return '';
+  if(m[4])return 'les';
+  const vow=/^[aeiouyhàâäéèêëîïôöûüœæ]/i.test(w);
+  if(m[2])return vow?'un·une':'le·la';
+  return m[1]==='m'?(vow?'un':'le'):(vow?'une':'la');
+}
+const withArt=(fr,pos)=>{const a=artOf(fr,pos);return a?`<span class="art">${a}</span> ${esc(fr)}`:esc(fr)};
+const withArtT=(fr,pos)=>{const a=artOf(fr,pos);return a?a+' '+fr:fr};
+async function allRows(){
+  const D0=await loadDict(),VM=vocabMap(),D=x=>D0[x]||VM[x];
+  const seen=new Set(),rows=[];
+  // French only: the first span of each chunk (the second holds the Korean gloss)
+  const fr=[...document.querySelectorAll('#res .fr .ck > span:first-child')].map(e=>e.textContent).join(' ');
+  for(const tk of fr.split(/\s+/)){
+    const {whole,ps}=parts(tk);
+    const keys=D(whole)?[whole]:(ps.length>1?ps:[whole]);
+    for(const x of keys){if(!x||seen.has(x)||/^\d+$/.test(x))continue;seen.add(x);rows.push([x,D(x)])}}
+  return rows;
+}
+async function fillAll(){
+  const box=$('#allBody'),[rows,ph]=await Promise.all([allRows(),allPhrases().catch(()=>[])]);
+  const miss=rows.filter(r=>!r[1]).length;
+  const phT=ph.length?`<h3 class="vh" style="margin-top:6px">숙어·구동사·연어 <small>${ph.length}개</small></h3><table class="stack"><thead><tr><th>표현</th><th>종류</th><th>뜻</th></tr></thead><tbody>${ph.map(([f,p,k])=>`<tr><td class="w">${esc(f)}</td><td class="p">${esc(p||'표현')}</td><td>${esc(k)}</td></tr>`).join('')}</tbody></table><h3 class="vh">단어 <small>${rows.length}개</small></h3>`:'';
+  box.innerHTML=phT+`<p class="note" style="margin:4px 0 8px">${rows.length}개 · 나온 순서대로${miss?` · 뜻 준비 중 ${miss}개`:''}</p><table class="stack"><thead><tr><th>지문 형태</th><th>사전형</th><th>품사</th><th>뜻</th></tr></thead><tbody>${rows.map(([x,g])=>`<tr><td class="w">${esc(x)}</td><td>${g?withArt(g[0],g[1]):''}</td><td class="p">${esc(g?.[1]??'')}</td><td>${esc(g?.[2]??'뜻 준비 중')}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- toggles ---------- */
+function setSolve(){const on=$('#tSolve').checked;$('#res').classList.toggle('hideans',on);document.querySelectorAll('.opt.no').forEach(b=>b.classList.remove('no'));const h=$('#solveHint');if(h)h.hidden=!on}
+const TG=['tSlash','tChunk','tKo','tUnder','tSolve','tNotes','tPhr'];
+const tg=()=>{const r=$('#res');r.classList.toggle('noslash',!$('#tSlash').checked);r.classList.toggle('chunkko',$('#tChunk').checked);r.classList.toggle('hideko',!$('#tKo').checked);r.classList.toggle('nounder',!$('#tUnder').checked);r.classList.toggle('hidenotes',!$('#tNotes').checked);
+  paintPhr();
+  try{localStorage.setItem('tcf_tg3',JSON.stringify(TG.map(i=>$('#'+i).checked)))}catch{}};
+try{const s=JSON.parse(localStorage.getItem('tcf_tg3'));if(s)TG.forEach((i,k)=>{if(s[k]!==undefined)$('#'+i).checked=s[k]})}catch{}
+TG.forEach(i=>$('#'+i).onchange=tg);
+$('#tSolve').onchange=()=>{tg();setSolve()};
+
+/* ---------- tooltip ---------- */
+const tip=$('#tip');let picked=null;
+function place(r){tip.style.display='block';
+  tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,r.left))+'px';
+  tip.style.top=(r.bottom+8+tip.offsetHeight>innerHeight?r.top-tip.offsetHeight-8:r.bottom+8)+'px'}
+function hideTip(){tip.style.display='none'}
+function showVocab(el){
+  const v=(cur?.vocab||[])[+el.dataset.v];if(!v)return false;
+  tip.classList.toggle('keytip',!!v.key);
+  tip.innerHTML=`${v.key?'<span class="keybadge">★ 정답 핵심 단어</span><br>':''}<b>${withArt(v.fr,v.pos)}</b> <small>${esc(v.pos)}</small><br>${esc(v.ko)}${v.tip?`<br><small>${esc(v.tip)}</small>`:''}`;
+  place(el.getBoundingClientRect());return true;
+}
+
+/* ---------- multi-word expressions (idioms, phrasal verbs, collocations) ---------- */
+let phrP=null;
+const PTOK=/[\p{L}\p{N}]+['’]?/gu;
+const ELI={"d'":"de","l'":"le","qu'":"que","s'":"se","n'":"ne","j'":"je","m'":"me","t'":"te","c'":"ce","jusqu'":"jusque","lorsqu'":"lorsque","puisqu'":"puisque"};
+const pn=w=>{w=w.normalize('NFC').toLowerCase().replace(/’/g,"'");return ELI[w]||w.replace(/'$/,'')};
+const ptoks=s=>[...String(s).replace(/\(.*?\)/g,' ').replace(/…|\.\.\.|~/g,' ').matchAll(PTOK)].map(m=>pn(m[0]));
+const REFL=new Set(['me','te','se','nous','vous']);
+const POSS=new Set('mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs'.split(' '));
+const WILD=new Set(['qqn','qqch','qch','qn']);
+const CONTR={du:['de','le'],des:['de','les','un'],au:['à','le'],aux:['à','les']};
+function loadPhr(){
+  return phrP||=fetch('data/phrases.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(P=>{
+    const list=[],idx=new Map();
+    for(const [k,v] of Object.entries(P)){if(k[0]==='_')continue;list.push({t:k.split(' ').map(pn),g:v})}
+    for(const [i,p] of list.entries())for(const w of new Set(p.t)){if(!idx.has(w))idx.set(w,[]);idx.get(w).push(i)}
+    return {list,idx};
+  });
+}
+// French tokens of the clicked line, and which one was clicked
+function lineTokens(hit){
+  const line=hit.node.parentElement?.closest('.fr, .qf, .ofr');if(!line)return null;
+  let spans=[...line.querySelectorAll('.ck > span:first-child')];if(!spans.length)spans=[line];
+  const toks=[];let idx=-1;
+  for(const sp of spans){
+    let before=null;
+    if(sp.contains(hit.node)){const r=document.createRange();r.setStart(sp,0);r.setEnd(hit.node,hit.a);before=r.toString().length}
+    for(const m of sp.textContent.matchAll(PTOK)){if(before!==null&&idx<0&&m.index+m[0].length>before)idx=toks.length;toks.push(pn(m[0]))}
+  }
+  return idx<0?null:{toks,idx};
+}
+// returns match(toks,i): expressions in toks that include token i, longest first
+async function phraseMatcher(){
+  const [{list,idx},D0]=await Promise.all([loadPhr(),loadDict()]);
+  // this passage's own multi-word vocabulary counts too
+  const extra=(cur?.vocab||[]).flatMap(v=>[v.fr,v.surface].filter(Boolean).map(f=>({t:ptoks(f),g:[v.fr,v.pos,v.ko]}))).filter(p=>p.t.length>1);
+  const lem=t=>{const g=D0[t]||D0[normT(t)];if(!g||!g[0]||g[0]==='?'||String(g[0]).includes('/'))return '';return pn(String(g[0]).split(/[\s'’\/]+/).filter(Boolean).pop()||'')};
+  const ok=(tok,pw)=>{if(tok===pw||WILD.has(pw))return true;if(pw==='se'&&REFL.has(tok))return true;if(POSS.has(pw)&&POSS.has(tok))return true;
+    if(CONTR[tok]?.includes(pw))return true;return lem(tok)===pw};
+  return (toks,i0)=>{
+    const c=toks[i0],cl=lem(c);
+    const cand=new Set([...(idx.get(c)||[]),...(idx.get(cl)||[]),...(REFL.has(c)?idx.get('se')||[]:[]),...(CONTR[c]||[]).flatMap(w=>idx.get(w)||[])].map(i=>list[i]));
+    for(const p of extra)cand.add(p);
+    const hits=[];
+    for(const p of cand){const L=p.t.length;
+      for(let k=0;k<L;k++){if(!ok(c,p.t[k]))continue;const st=i0-k;if(st<0||st+L>toks.length)continue;
+        let all=true;for(let j=0;j<L;j++)if(!ok(toks[st+j],p.t[j])){all=false;break}
+        if(all){hits.push({L,st,g:p.g});break}}}
+    hits.sort((a,b)=>b.L-a.L);
+    const seen=new Set();return hits.filter(h=>{const k=pn(h.g[0]);if(seen.has(k))return false;seen.add(k);return true});
+  };
+}
+// highlight every idiom / phrasal verb / collocation in the passage, question and options
+let phrRun=0;
+async function paintPhr(){
+  const run=++phrRun,H=window.CSS?.highlights;if(!H)return;
+  if(!$('#tPhr').checked){H.delete('phr');return}
+  const match=await phraseMatcher().catch(()=>null);if(!match||run!==phrRun)return;
+  const ranges=[];
+  for(const line of document.querySelectorAll('#res .fr, #res .ofr, #res .qf')){
+    const T=[];
+    for(const sp of line.querySelectorAll('.ck > span:first-child')){
+      const w=document.createTreeWalker(sp,NodeFilter.SHOW_TEXT);let n;
+      while(n=w.nextNode())for(const m of n.textContent.matchAll(PTOK))T.push({n,a:m.index,b:m.index+m[0].length,t:pn(m[0])});
+    }
+    const toks=T.map(x=>x.t);let covered=-1;
+    for(let i=0;i<toks.length;i++){
+      for(const h of match(toks,i)){if(h.st!==i)continue;const e=h.st+h.L-1;if(e<=covered)break;
+        const r=new Range();r.setStart(T[i].n,T[i].a);r.setEnd(T[e].n,T[e].b);ranges.push(r);covered=e;break}
+    }
+  }
+  if(run===phrRun)H.set('phr',new Highlight(...ranges));
+}
+async function phrasesAt(hit){
+  const lt=lineTokens(hit);if(!lt)return [];
+  return (await phraseMatcher())(lt.toks,lt.idx).slice(0,2);
+}
+// every expression found in the passage, in reading order
+async function allPhrases(){
+  const match=await phraseMatcher(),out=new Map();
+  for(const line of document.querySelectorAll('#res .fr')){
+    const toks=[...line.querySelectorAll('.ck > span:first-child')].flatMap(sp=>[...sp.textContent.matchAll(PTOK)].map(m=>pn(m[0])));
+    const found=[];
+    for(let i=0;i<toks.length;i++)for(const h of match(toks,i))found.push(h);
+    found.sort((a,b)=>a.st-b.st||b.L-a.L);
+    for(const h of found){const k=pn(h.g[0]);if(!out.has(k))out.set(k,h.g)}
+  }
+  // expressions the analysis found in this passage even when split up or replaced
+  // ("Vous profitez toute la journée de…", "ils en profitent")
+  for(const v of cur?.vocab||[]){const f=String(v.fr||'');if(ptoks(f).length<2)continue;const k=pn(f);if(!out.has(k))out.set(k,[f,v.pos,v.ko])}
+  return [...out.values()];
+}
+async function showWord(hit){
+  const [g,ph]=await Promise.all([gloss(hit.w),phrasesAt(hit).catch(()=>[])]);
+  tip.classList.remove('keytip');
+  const phHtml=ph.map(({g:[f,p,k]})=>`<span class="phrbadge">표현</span><br><b>${esc(f)}</b> <small>${esc(p||'표현')}</small><br>${esc(k)}`).join('<hr style="border:0;border-top:1px solid #8884;margin:6px 0">');
+  tip.innerHTML=(phHtml?phHtml+'<hr style="border:0;border-top:1px solid #8884;margin:8px 0">':'')+(g.length?g.map(([w,[l,p,k]])=>`<b>${withArt(l&&l!=='?'?l:w,p)}</b> <small>${esc(p)}</small><br>${esc(k)}`).join('<hr style="border:0;border-top:1px solid #8884;margin:6px 0">')
+    :(phHtml?'':`<b>${esc(hit.w)}</b><br><small>이 단어의 뜻은 아직 준비 중이에요.</small>`));
+  place(hit.rect);
+}
+document.addEventListener('click',e=>{
+  const u=e.target.closest('u.v');
+  if(u&&showVocab(u))return;
+  if(e.target.closest('#res .fr, #res .qf, #res .ofr')&&!e.target.closest('.k')&&!getSelection().toString()){const h=wordAt(e);if(h){showWord(h);return}}
+  hideTip();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('u.v'))showVocab(e.target);if(e.key==='Escape')hideTip()});
+addEventListener('scroll',hideTip,{passive:true});
+
+/* ---------- input ---------- */
+function setImg(b){imgBlob=b;const t=$('#thumb');
+  if(!b){t.hidden=true;t.innerHTML='';return}
+  t.hidden=false;t.innerHTML=`<img alt="올린 이미지" src="${URL.createObjectURL(b)}"><span>이미지 첨부됨</span><button type="button" id="rmImg">빼기</button>`;
+  $('#rmImg').onclick=()=>setImg(null);}
+$('#img').onchange=e=>{const f=e.target.files[0];if(f)setImg(f);e.target.value=''};
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();setImg(it.getAsFile())}});
+$('#clear').onclick=()=>{$('#src').value='';setImg(null);try{localStorage.removeItem('tcf_draft')}catch{}};
+try{$('#src').value=localStorage.getItem('tcf_draft')||''}catch{}
+$('#src').oninput=()=>{try{localStorage.setItem('tcf_draft',$('#src').value)}catch{}};
+
+/* ---------- no history: nothing the user enters is kept ---------- */
+async function saveHist(){}
+try{localStorage.removeItem('tcf_hist')}catch{}
+
+const st=(t,err)=>{$('#status').textContent=t;$('#status').classList.toggle('err',!!err)};
+const showOut=()=>$('#out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const FRW=new Set('le la les de des du un une et est que qui en à au aux pour dans pas ne sur avec il elle nous vous ils elles on ce cette ces par plus se sa son ses leur leurs mais ou être a ont sont été'.split(' '));
+let lastWarn=null,usageOk=null,usageAsk=null;
+const USE_OTHER=$('#usageTxt').innerHTML,
+  USE_LOCKED='<b>이용 코드로 열리는 모의고사 문제예요.</b><br>구매 안내 메일의 코드를 위에 넣으면 사용량 없이 바로 열려요. 코드 없이 분석하면 <b>각자의 Claude 사용량</b>이 쓰입니다. 그래도 Claude로 분석할까요?';
+$('#usageGo').onclick=()=>{usageOk=usageAsk;$('#usage').classList.remove('on');$('#go').click()};
+$('#usageNo').onclick=()=>{$('#usage').classList.remove('on');st('분석을 취소했어요.')};
+function frOk(t){const w=t.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);if(w.length<8)return true;return w.filter(x=>FRW.has(x)).length/w.length>=0.12}
+let samplerP=null;const sampler=()=>samplerP||=(window.claude?.use?window.claude.use('sample'):Promise.resolve(null));
+
+$('#go').onclick=async()=>{
+  if(busy)return;
+  const txt=$('#src').value.trim();let locked=false;
+  if(!txt&&!imgBlob){st('지문을 붙여넣거나 이미지를 올려 주세요.',true);return}
+  busy=true;$('#go').disabled=true;
+  try{
+    if(txt&&!imgBlob){
+      st('분석하는 중…');
+      const letters=x=>[...x.normalize('NFC')].filter(isA).join('').toLowerCase();
+      const demoTxt=letters(DEMO.sentences.flatMap(s=>s.chunks.map(c=>c.fr)).join(' ').replace(/\[\[|\]\]|\{\{|\}\}/g,''));
+      const d=letters(txt).includes(demoTxt)?{...DEMO,demo:false}:await findPre(txt).catch(()=>null);
+      if(d?.locked)locked=true;
+      else if(d){render(d);tg();$('#prog').style.width='100%';st('분석 완료');saveHist(d,txt);showOut();return}
+    }
+    $('#usageTxt').innerHTML=locked?USE_LOCKED:USE_OTHER;
+    if(locked&&!(await sampler())){st('TCF Canada 모의고사 문제예요. 위에 이용 코드를 넣으면 해설이 바로 열려요.',true);$('#code').focus();return}
+    if(!locked&&txt&&!imgBlob&&!frOk(txt)&&lastWarn!==txt){lastWarn=txt;st('프랑스어 지문이 아닌 것 같아요. 그래도 분석하려면 한 번 더 눌러 주세요.',true);return}
+    const sample=await sampler();
+    const key=(txt||'')+'|'+(imgBlob?imgBlob.size:'');
+    if(sample&&usageOk!==key){usageAsk=key;$('#usage').classList.add('on');st(locked?'TCF Canada 모의고사 문제예요. 위에 이용 코드를 넣으면 해설이 바로 열려요.':'');$('#usageGo').focus();return}
+    $('#usage').classList.remove('on');
+    if(!sample){st(txt&&!imgBlob?'TCF Canada 모의고사 문제 전체가 아니에요. 이 페이지에서는 TCF Canada 모의고사 해설만 볼 수 있어요.':'사진은 여기서 분석할 수 없어요. TCF Canada 모의고사는 문제를 글자로 붙여넣으면 바로 분석돼요.',true);return}
+    const opts={modelTier:'complex',cache:false,onText:({text})=>{const n=text.length;$('#prog').style.width=Math.min(95,5+n/120)+'%';st(n?`Claude 분석 중… ${n.toLocaleString()}자 받음`:'생각하는 중…')}};
+    if(imgBlob){let ok=false;try{ok=(await sample.limits()).images}catch{}
+      if(!ok){st('이미지 분석이 지원되지 않아요. 텍스트로 붙여넣어 주세요.',true);return}opts.images=[imgBlob]}
+    $('#prog').style.width='5%';st('Claude 분석 시작…');
+    const r=await sample(PROMPT+(txt||'(이미지 참고)'),opts);
+    const raw=r.text,a=raw.indexOf('{'),b=raw.lastIndexOf('}');
+    const d=JSON.parse(raw.slice(a,b+1));
+    render(d);tg();$('#prog').style.width='100%';
+    st(r.truncated?'답이 길어 일부가 잘렸을 수 있어요. 지문을 나눠서 넣어 보세요.':'분석 완료',r.truncated);
+    saveHist(d,txt);showOut();
+  }catch(e){
+    $('#prog').style.width='0';
+    st(e?.code==='not_granted'?'Claude 사용 허용이 필요해요.':e?.code==='rate_limited'?'요청이 많아요. 잠시 뒤 다시 눌러 주세요.':e instanceof SyntaxError?'결과를 읽지 못했어요. 한 번 더 눌러 주세요.':'분석 실패: '+(e?.message||e),true);
+  }finally{busy=false;$('#go').disabled=false}
+};
+
+render(DEMO);tg();
+restore();
+}
+</script>
+</body>
+</html>
