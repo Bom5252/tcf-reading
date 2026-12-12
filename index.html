@@ -49,7 +49,7 @@ button.go:disabled{opacity:.6;cursor:wait}
 .bar i{display:block;height:100%;width:0;background:var(--coral);transition:width .3s}
 .toggles{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:6px;position:sticky;top:0;background:var(--bg);z-index:3}
 .toggles label{display:flex;align-items:center;gap:6px;min-height:36px;font-size:15px;cursor:pointer}
-.toggles input{width:18px;height:18px;accent-color:var(--band)}
+.toggles input{width:18px;height:18px;accent-color:var(--teal)}
 h2{color:var(--teal);font:800 24px/1.2 "Nunito","Pretendard",sans-serif;margin:34px 0 12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 h2 small{font:400 14px "Pretendard",sans-serif;color:var(--mute)}
 h2.top{display:block;font-size:clamp(24px,3.4vw,30px);line-height:1.3;margin-top:10px}
@@ -162,14 +162,48 @@ footer b{color:var(--ink);margin-right:6px}
 #admList tr.off td{color:var(--mute)}#admList tr.off code{text-decoration:line-through}
 #admList button.sure{border-color:var(--red);color:var(--red)}
 #usage mark.hl{background:light-dark(#FFE38A,#6B5A1A);color:inherit;padding:1px 4px;border-radius:4px}
+.tgp{display:contents}.mbar,.mobtap{display:none}
+[hidden]{display:none!important}
+@media(max-width:860px){
+.toggles{display:block;padding:6px 0;margin-bottom:12px}
+.mbar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mbar button{min-height:44px;padding:0 10px;font-size:14.5px;border-radius:12px;white-space:nowrap}
+.mbar nav{display:flex;gap:2px}.mbar nav button{border-color:transparent;background:transparent;color:var(--teal);font-weight:600}
+#tgBtn{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+#tgN:not(:empty){min-width:20px;padding:0 6px;border-radius:99px;background:var(--teal);color:var(--bg);font-size:12.5px;line-height:20px;text-align:center}
+.car{flex:none;width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.open .car{margin-top:4px;transform:rotate(225deg)}
+.tgp{display:none}
+.open .tgp{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;position:absolute;left:0;right:0;top:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:0 0 14px 14px;padding:6px 14px 10px;box-shadow:0 12px 24px #0003}
+.toggles label{min-height:44px;gap:10px}.toggles input{width:22px;height:22px;flex:none}
+.toggles .tapcall{display:none}.mobtap{display:flex;padding:10px 12px;font-size:14.5px}
+h2[id]{scroll-margin-top:68px}
+textarea{min-height:170px}
+header .wrap{padding-top:20px;padding-bottom:18px}
+main.wrap{padding-top:20px;gap:24px}
+#tip{font-size:15px;max-width:min(320px,calc(100vw - 16px))}
+}
+@media(max-width:600px){
+.wrap{padding-inline:16px}
+h1{font-size:clamp(24px,8vw,34px)}header p{word-break:keep-all}header p br,.by .sep{display:none}.by .ln{display:block}
+#tgBtn{gap:5px}.mbar nav button{padding:0 8px}
+.sent{grid-template-columns:20px minmax(0,1fr);gap:0 8px}
+.q{padding:14px 12px}.opt{padding:10px 12px!important}
+.stack{font-size:15px}
+.stack tr{padding-block:12px;border-bottom:1px solid var(--line)}
+.stack td{padding:2px 0 2px 80px;line-height:26px}
+.stack td::before{width:72px;margin-inline-start:-80px;font:400 14px/26px "Pretendard",sans-serif;color:var(--mute)}
+.stack td.w{font-size:18px}.stack td.p{font-size:14px}
+.cpbar button{min-height:40px}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header><div class="wrap">
 <h1>TCF Canada C.E 분석기</h1>
-<p>TCF Canada 모의고사 독해 지문과 문제를 넣으면<br>해석, 슬래시 끊어읽기, 단어장, 문제 해설까지 한 번에 보여 줍니다.</p>
-<p class="by">만든 사람 Threads <a href="https://www.threads.net/@bom26.ca">@bom26.ca</a> · 오류 제보 및 문의 <a href="mailto:bom26.ca@gmail.com">bom26.ca@gmail.com</a></p>
+<p>TCF Canada 모의고사 독해 지문과 문제를 넣으면 <br>해석, 슬래시 끊어읽기, 단어장, 문제 해설까지 한 번에 보여 줍니다.</p>
+<p class="by">만든 사람 Threads <a href="https://www.threads.net/@bom26.ca">@bom26.ca</a><span class="sep"> · </span><span class="ln">오류 제보 및 문의 <a href="mailto:bom26.ca@gmail.com">bom26.ca@gmail.com</a></span></p>
 </div></header>
 
 <main class="wrap">
@@ -197,7 +231,10 @@ footer b{color:var(--ink);margin-right:6px}
 </aside>
 
 <section id="out" aria-live="polite">
-<div class="toggles">
+<div class="toggles" id="tgBar">
+<div class="mbar"><button type="button" id="tgBtn" aria-expanded="false" aria-controls="tgPanel">화면 설정 <span id="tgN"></span><span class="car" aria-hidden="true"></span></button>
+<nav aria-label="바로 가기"><button type="button" data-go="secRead">지문</button><button type="button" data-go="secQ">문제</button><button type="button" data-go="secV">단어</button><button type="button" data-go="top" aria-label="입력칸으로">입력</button></nav></div>
+<div class="tgp" id="tgPanel">
 <label><input type="checkbox" id="tSlash">슬래시</label>
 <label><input type="checkbox" id="tChunk">끊어읽기 해석</label>
 <label><input type="checkbox" id="tKo">문장 해석</label>
@@ -207,6 +244,8 @@ footer b{color:var(--ink);margin-right:6px}
 <label><input type="checkbox" id="tSolve">풀이 모드</label>
 <p class="tapcall"><span><b>모든 단어를 눌러 보세요.</b> 밑줄 없는 단어도 누르면 뜻이 나와요. 질문과 보기 속 단어도 돼요.</span></p>
 </div>
+</div>
+<p class="tapcall mobtap"><span><b>모든 단어를 눌러 보세요.</b> 밑줄 없는 단어도 누르면 뜻이 나와요. 질문과 보기 속 단어도 돼요.</span></p>
 <div id="res"></div>
 </section>
 </main>
@@ -270,9 +309,9 @@ function render(d){
   const S=d.sentences||[],V=d.vocab||[],Q=d.questions||[];
   $('#res').innerHTML=`
   <h2 class="top">${esc(d.title||'분석 결과')}</h2>
-  ${d.demo?'<p id="demoNote">이 페이지를 위해 새로 지은 예시 지문과 샘플 분석이에요. 왼쪽에 실제 문제를 넣어 보세요.</p>':''}
+  ${d.demo?'<p id="demoNote">이 페이지를 위해 새로 지은 예시 지문과 샘플 분석이에요. 입력칸에 실제 문제를 넣어 보세요.</p>':''}
   <div class="meta">${d.pre?'<span class="chip pre">TCF Canada 모의고사</span>':''}${d.type?`<span class="chip">${esc(d.type)}</span>`:''}${d.level?`<span class="chip">난이도 ${esc(d.level)}</span>`:''}<span class="chip">${S.length}문장</span><span class="chip">단어 ${V.length}개</span>${Q.length?`<span class="chip">문제 ${Q.length}개</span>`:''}</div>
-  <h2>구문분석 <small>슬래시로 끊어 읽기</small></h2>
+  <h2 id="secRead">구문분석 <small>슬래시로 끊어 읽기</small></h2>
   <div class="legend">${V.some(v=>v.key)?'<span><u class="v key">빨간 밑줄</u> 정답 핵심 단어</span>':''}<span><u class="v">파란 밑줄</u> 학습 단어</span>${Q.length?'<span><mark class="e lg">형광 물결</mark> 정답 근거<span class="solveonly"> (풀이 모드: 보기를 고르면 표시돼요)</span></span>':''}</div>
   ${S.map((s,i)=>`<div class="sent"><div class="n">${i+1}</div><div>
     <div class="fr">${chunked(s.chunks,V)}</div>
@@ -281,14 +320,15 @@ function render(d){
   </div></div>`).join('')}
   <h2>전체 해석</h2>
   <div class="full">${esc(d.translation)}</div>
-  ${Q.length?`<h2>문제 풀이</h2><p class="solvehint" id="solveHint" hidden>보기를 눌러 답을 고르면 정답과 해설이 나와요.</p>${Q.map((q,i)=>`<div class="q"><div class="qf">${i+1}. ${chunked(q.chunks,V)||esc(q.q)}</div><div class="qk ko">${esc(q.q_ko)}</div>${notesHtml(q.notes)}
+  ${Q.length?`<h2 id="secQ">문제 풀이</h2><p class="solvehint" id="solveHint" hidden>보기를 눌러 답을 고르면 정답과 해설이 나와요.</p>${Q.map((q,i)=>`<div class="q"><div class="qf">${i+1}. ${chunked(q.chunks,V)||esc(q.q)}</div><div class="qk ko">${esc(q.q_ko)}</div>${notesHtml(q.notes)}
     <div class="opts">${(q.options||[]).map(o=>`<div role="button" tabindex="0" class="opt${String(o.k).trim()===String(q.answer).trim()?' ok':''}" data-k="${esc(String(o.k).trim())}"><b>${esc(o.k)}</b><div><div class="ofr">${chunked(o.chunks,V)||esc(o.fr)}</div><div class="ko">${esc(o.ko)}</div>${notesHtml(o.notes)}</div></div>`).join('')}</div>
     <div class="why">${q.amb?`<div class="amb"><b>⚠ 정답이 애매한 문제</b> ${esc(q.amb)}</div>`:''}<b>정답 ${esc(q.answer)}</b> · ${esc(q.why)}</div></div>`).join('')}`:''}
-  <h2>단어장 <small>${V.length}개</small></h2>
+  <h2 id="secV">단어장 <small>${V.length}개</small></h2>
   <p class="note artnote">명사 앞의 <span class="art">관사</span>는 성별을 함께 외우라고 붙였어요. 자음으로 시작하면 정관사 <span class="art">le</span>(남성)·<span class="art">la</span>(여성), 모음이나 h로 시작하면 l'로 줄어 성별이 안 보이니 부정관사 <span class="art">un</span>(남성)·<span class="art">une</span>(여성)로 적었어요. 복수형만 쓰는 명사는 <span class="art">les</span>, 남녀 모두 쓰는 명사는 <span class="art">le·la</span> / <span class="art">un·une</span>예요.</p>
   ${vtab(V.filter(v=>v.key),'정답 핵심 단어','kr','key')}${vtab(V.filter(v=>!v.key),'학습 단어','','learn')}
   <details class="all" id="allW"><summary>지문의 모든 단어 보기<span class="cpbar"><button type="button" class="cpV" data-g="all" data-m="short">단어·뜻 복사</button><button type="button" class="cpV" data-g="all" data-m="full">전체 복사</button></span></summary><div id="allBody">불러오는 중…</div></details>
 `;
+  document.querySelector('[data-go=secQ]').hidden=!Q.length;
   setSolve();
   document.querySelectorAll('.q').forEach((box,i)=>box.querySelectorAll('.opt').forEach(b=>b.onclick=e=>{
     const r=$('#res');if(!r.classList.contains('hideans'))return;
@@ -551,11 +591,18 @@ async function fillAll(){
 function setSolve(){const on=$('#tSolve').checked;$('#res').classList.toggle('hideans',on);document.querySelectorAll('.opt.no').forEach(b=>b.classList.remove('no'));const h=$('#solveHint');if(h)h.hidden=!on}
 const TG=['tSlash','tChunk','tKo','tUnder','tSolve','tNotes','tPhr'];
 const tg=()=>{const r=$('#res');r.classList.toggle('noslash',!$('#tSlash').checked);r.classList.toggle('chunkko',$('#tChunk').checked);r.classList.toggle('hideko',!$('#tKo').checked);r.classList.toggle('nounder',!$('#tUnder').checked);r.classList.toggle('hidenotes',!$('#tNotes').checked);
-  paintPhr();
+  paintPhr();const n=TG.filter(i=>$('#'+i).checked).length;$('#tgN').textContent=n||'';
   try{localStorage.setItem('tcf_tg3',JSON.stringify(TG.map(i=>$('#'+i).checked)))}catch{}};
 try{const s=JSON.parse(localStorage.getItem('tcf_tg3'));if(s)TG.forEach((i,k)=>{if(s[k]!==undefined)$('#'+i).checked=s[k]})}catch{}
 TG.forEach(i=>$('#'+i).onchange=tg);
 $('#tSolve').onchange=()=>{tg();setSolve()};
+
+/* phones: the checkboxes fold into one row; the panel floats, so opening it does not move the text */
+const tgOpen=o=>{$('#tgBar').classList.toggle('open',o);$('#tgBtn').setAttribute('aria-expanded',o)};
+$('#tgBtn').onclick=()=>tgOpen(!$('#tgBar').classList.contains('open'));
+document.addEventListener('click',e=>{if(!e.target.closest('#tgBar'))tgOpen(false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{tgOpen(false);
+  (b.dataset.go==='top'?document.querySelector('aside'):$('#'+b.dataset.go))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 
 /* ---------- tooltip ---------- */
 const tip=$('#tip');let picked=null;
@@ -675,7 +722,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#res .fr, #res .qf, #res .ofr')&&!e.target.closest('.k')&&!getSelection().toString()){const h=wordAt(e);if(h){showWord(h);return}}
   hideTip();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('u.v'))showVocab(e.target);if(e.key==='Escape')hideTip()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('u.v'))showVocab(e.target);if(e.key==='Escape'){hideTip();tgOpen(false)}});
 addEventListener('scroll',hideTip,{passive:true});
 
 /* ---------- input ---------- */
